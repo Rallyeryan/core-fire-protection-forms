@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Service Agreement - Core Fire Protection</title>
+    <!-- jsPDF for PDF Export (CDN) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.1/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        
+        .container {
+            width: 297mm;
+            max-width: 100%;
+            margin: 0 auto;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            overflow: visible;
+        }
+        
+        .page {
+            width: 297mm;
+            min-height: 210mm;
+            page-break-after: always;
+            position: relative;
+            background: #1a1a1a;
+            padding-bottom: 20px;
+        }
+        
+        .header {
+            background: #000000;
+            color: #ffffff;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid #dc2626;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            color: #ffffff;
+            text-transform: uppercase;
+        }
+        
+        .header p {
+            font-size: 0.9em;
+            color: #e5e5e5;
+            letter-spacing: 0.5px;
+        }
+        
+        .controls {
+            padding: 15px 20px;
+            background: #0a0a0a;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .control-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-radius: 4px;
+        }
+        
+        .btn-primary {
+            background: #dc2626;
+            color: white;
+            border: 1px solid #dc2626;
+        }
+        
+        .btn-primary:hover {
+            background: #ef4444;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: #dc2626;
+            border: 1px solid #dc2626;
+        }
+        
+        .btn-secondary:hover {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .btn-success {
+            background: transparent;
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+        
+        .btn-success:hover {
+            background: #10b981;
+            color: white;
+        }
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding: 8px 12px 8px 35px;
+            border: 1px solid #333;
+            background: #0a0a0a;
+            color: #ffffff;
+            width: 250px;
+            font-size: 13px;
+            border-radius: 4px;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 14px;
+            color: #999;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #0a0a0a;
+            font-size: 11px;
+        }
+        
+        thead {
+            background: #1a1a1a;
+            position: sticky;
+            top: 0;
+        }
+        
+        th {
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 700;
+            color: #dc2626;
+            font-size: 11px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #dc2626;
+            border-right: 1px solid #333;
+        }
+        
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #1a1a1a;
+            border-right: 1px solid #1a1a1a;
+            vertical-align: top;
+            color: #e5e5e5;
+        }
+        
+        tbody tr {
+            background: #0a0a0a;
+        }
+        
+        tbody tr:hover {
+            background: #1a1a1a;
+        }
+        
+        tbody tr:nth-child(even) {
+            background: #111111;
+        }
+        
+        .service-title {
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        
+        .service-details {
+            font-size: 10px;
+            color: #999999;
+            line-height: 1.5;
+        }
+        
+        .standard-code {
+            display: inline-block;
+            padding: 3px 7px;
+            background: #dc2626;
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 600;
+            margin-top: 4px;
+            border-radius: 3px;
+        }
+        
+        .checkbox-wrapper {
+            text-align: center;
+        }
+        
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #dc2626;
+        }
+        
+        .visits-input, .price-input {
+            padding: 6px 8px;
+            border: 1px solid #333;
+            background: #0a0a0a;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 12px;
+            border-radius: 3px;
+        }
+        
+        .visits-input {
+            width: 55px;
+            text-align: center;
+        }
+        
+        .price-input {
+            width: 85px;
+            text-align: right;
+        }
+        
+        .total-cell {
+            font-weight: 700;
+            font-size: 12px;
+            color: #dc2626;
+            text-align: right;
+        }
+        
+        .visit-type {
+            display: inline-block;
+            padding: 3px 7px;
+            font-size: 9px;
+            font-weight: 600;
+            margin-top: 5px;
+            border: 1px solid;
+            border-radius: 3px;
+        }
+        
+        .one-off {
+            color: #fbbf24;
+            border-color: #fbbf24;
+            background: rgba(251, 191, 36, 0.1);
+        }
+        
+        .annual {
+            color: #10b981;
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .summary {
+            background: #000000;
+            padding: 20px;
+            border-top: 3px solid #dc2626;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .summary-item {
+            text-align: center;
+            min-width: 150px;
+        }
+        
+        .summary-label {
+            font-size: 11px;
+            color: #999999;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .summary-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        
+        .summary-total {
+            background: #dc2626;
+            padding: 15px 30px;
+            border: 2px solid #ef4444;
+            border-radius: 4px;
+        }
+        
+        .custom-pricing, .extinguisher-pricing {
+            padding: 10px;
+            background: linear-gradient(135deg, rgba(30, 30, 30, 0.6), rgba(20, 20, 20, 0.4));
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+        
+        .pricing-field, .extinguisher-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 5px;
+        }
+        
+        .field-label {
+            font-size: 10px;
+            color: #b0b0b0;
+            min-width: 80px;
+            font-weight: 600;
+        }
+        
+        .custom-input, .extinguisher-input {
+            width: 65px;
+            padding: 5px;
+            border: 1px solid #333;
+            background: #0a0a0a;
+            color: #ffffff;
+            text-align: center;
+            font-size: 10px;
+            border-radius: 3px;
+        }
+
+        input[type="text"], input[type="date"], input[type="number"] {
+            font-family: inherit;
+        }
+
+        input[type="text"]::placeholder, 
+        input[type="number"]::placeholder {
+            color: #555;
+            opacity: 1;
+        }
+
+        .fire-icon {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: #dc2626;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-size: 20px;
+        }
+
+        .logo-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-circle {
+            width: 50px;
+            height: 50px;
+            background: #dc2626;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .emergency-header-row {
+            background: linear-gradient(90deg, rgba(220, 38, 38, 0.2) 0%, rgba(220, 38, 38, 0.05) 100%) !important;
+        }
+
+        .emergency-header-row td {
+            text-align: center;
+            padding: 14px;
+            border: 2px solid #dc2626 !important;
+        }
+
+        .emergency-header-text {
+            color: #dc2626;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+            
+            body {
+                background: white !important;
+                padding: 0;
+            }
+            
+            .container {
+                border: none !important;
+                background: white !important;
+                width: 100%;
+            }
+            
+            .page {
+                page-break-after: always;
+                background: white !important;
+                min-height: auto;
+                padding-bottom: 20px;
+            }
+            
+            .page:last-child {
+                page-break-after: auto;
+                padding-bottom: 30px;
+            }
+            
+            .controls {
+                display: none !important;
+            }
+            
+            .header {
+                background: white !important;
+                color: black !important;
+                border-bottom: 3px solid #dc2626 !important;
+            }
+            
+            .header h1 {
+                color: black !important;
+            }
+            
+            .header p {
+                color: #666 !important;
+            }
+            
+            table {
+                background: white !important;
+            }
+            
+            th {
+                color: #dc2626 !important;
+                background: white !important;
+                border-bottom: 2px solid #dc2626 !important;
+                border-right: 1px solid #ccc !important;
+            }
+            
+            td {
+                color: black !important;
+                border-color: #ddd !important;
+                background: white !important;
+            }
+
+            tbody tr {
+                background: white !important;
+            }
+
+            tbody tr:nth-child(even) {
+                background: #fafafa !important;
+            }
+
+            tbody tr:hover {
+                background: inherit !important;
+            }
+
+            .emergency-header-row {
+                background: #f9f9f9 !important;
+                border: 2px solid #dc2626 !important;
+            }
+
+            .emergency-header-row td {
+                background: #f9f9f9 !important;
+                color: black !important;
+            }
+
+            .emergency-header-text {
+                color: #dc2626 !important;
+            }
+
+            .summary {
+                background: white !important;
+                color: black !important;
+                border-top: 3px solid #dc2626 !important;
+            }
+
+            .summary-label {
+                color: #666 !important;
+            }
+
+            .summary-value {
+                color: black !important;
+            }
+
+            .summary-item {
+                border-color: #ddd !important;
+            }
+
+            .summary-total {
+                background: #dc2626 !important;
+                color: white !important;
+                border: 2px solid #dc2626 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .summary-total .summary-value,
+            .summary-total .summary-label {
+                color: white !important;
+            }
+
+            input[type="text"],
+            input[type="date"],
+            input[type="number"],
+            .price-input,
+            .visits-input,
+            .custom-input,
+            .extinguisher-input {
+                border: none !important;
+                border-bottom: 1px solid #ddd !important;
+                background: transparent !important;
+                color: black !important;
+                -webkit-appearance: none !important;
+                appearance: none !important;
+                font-weight: 600 !important;
+            }
+
+            div[style*="height: 120px"] {
+                border: 1px solid #999 !important;
+                background: white !important;
+            }
+
+            input[type="checkbox"] {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .service-title {
+                color: black !important;
+                font-weight: 700 !important;
+            }
+
+            .service-details {
+                color: #444 !important;
+            }
+
+            .total-cell {
+                color: #dc2626 !important;
+            }
+
+            .standard-code {
+                background: #dc2626 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .visit-type {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .one-off {
+                color: #d97706 !important;
+                border-color: #d97706 !important;
+                background: #fef3c7 !important;
+            }
+
+            .annual {
+                color: #059669 !important;
+                border-color: #059669 !important;
+                background: #d1fae5 !important;
+            }
+
+            .custom-pricing, .extinguisher-pricing {
+                background: #f5f5f5 !important;
+                border: 1px solid #ddd !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .field-label {
+                color: #666 !important;
+            }
+
+            .logo-circle {
+                background: #dc2626 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .page[style*="background: #0a0a0a"] {
+                background: white !important;
+                padding-bottom: 30px !important;
+            }
+
+            .page[style*="background: #0a0a0a"] * {
+                color: black !important;
+            }
+
+            .page[style*="background: #0a0a0a"] span {
+                color: #666 !important;
+            }
+
+            .page[style*="background: #0a0a0a"] input {
+                color: black !important;
+                border-bottom: 1px solid #ddd !important;
+            }
+
+            div[style*="background: #1a1a1a"] {
+                background: #fafafa !important;
+                border: 1px solid #ddd !important;
+                color: black !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            div[style*="background: #1a1a1a"] * {
+                color: black !important;
+            }
+
+            div[style*="background: #1a1a1a"] strong {
+                color: black !important;
+            }
+
+            div[style*="background: #1a1a1a"] span[style*="color: #dc2626"] {
+                color: #dc2626 !important;
+            }
+
+            div[style*="background: #1a1a1a"] span[style*="color: #ff6b6b"] {
+                color: #ff6b6b !important;
+            }
+
+            div[style*="background: #1a1a1a"] span[style*="color: #999"] {
+                color: #666 !important;
+            }
+
+            .page[style*="background: #0a0a0a;"] div[style*="background: #1a1a1a"] {
+                background: #fafafa !important;
+                border: 1px solid #ddd !important;
+            }
+
+            h2[style*="color: #dc2626"] {
+                color: #dc2626 !important;
+            }
+
+            label[style*="color: #999"] {
+                color: #666 !important;
+            }
+
+            div[style*="color: #666"] {
+                color: #666 !important;
+            }
+
+            a {
+                color: #dc2626 !important;
+                text-decoration: underline !important;
+            }
+
+            label {
+                color: #666 !important;
+            }
+
+            input:not([type="checkbox"]) {
+                opacity: 1 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            div[style*="display: grid"] {
+                background: transparent !important;
+            }
+
+            .page[style*="background-image"] {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .page[style*="background-image"] div[style*="background: rgba"] {
+                background: rgba(0, 0, 0, 0.7) !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .page[style*="background-image"] h1,
+            .page[style*="background-image"] p {
+                color: white !important;
+            }
+
+            .page[style*="background-image"] p[style*="color: #dc2626"] {
+                color: #dc2626 !important;
+            }
+
+            div[style*="max-height: 400px"] {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+
+            .page > div:last-child {
+                margin-bottom: 20px;
+            }
+
+            h2, label {
+                page-break-after: avoid;
+            }
+
+            div[style*="display: grid"] {
+                page-break-inside: avoid;
+            }
+        }
+
+        /* Signature Canvas Styles */
+        .signature-canvas-container {
+            width: 100%;
+            height: 120px;
+            border: 1px solid #333;
+            background: #0a0a0a;
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .signature-canvas {
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        .signature-clear-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            font-size: 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .signature-clear-btn:hover {
+            background: #b91c1c;
+        }
+
+        /* Contract Renewal Tracking Styles */
+        .renewal-tracker {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .renewal-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+
+        .renewal-status.status-active {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+        }
+
+        .renewal-status.status-warning {
+            background: rgba(251, 191, 36, 0.2);
+            border: 1px solid #fbbf24;
+        }
+
+        .renewal-status.status-expiring {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+        }
+
+        .renewal-status.status-expired {
+            background: rgba(156, 163, 175, 0.2);
+            border: 1px solid #9ca3af;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-active .status-indicator {
+            background: #10b981;
+        }
+
+        .status-warning .status-indicator {
+            background: #fbbf24;
+        }
+
+        .status-expiring .status-indicator {
+            background: #ef4444;
+        }
+
+        .status-expired .status-indicator {
+            background: #9ca3af;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .days-remaining {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .status-active .days-remaining {
+            color: #10b981;
+        }
+
+        .status-warning .days-remaining {
+            color: #fbbf24;
+        }
+
+        .status-expiring .days-remaining {
+            color: #ef4444;
+        }
+
+        .status-expired .days-remaining {
+            color: #9ca3af;
+        }
+
+        /* Save/Load Controls */
+        .save-load-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .save-load-controls button {
+            padding: 8px 16px;
+            font-size: 12px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-save {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-save:hover {
+            background: #059669;
+        }
+
+        .btn-load {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-load:hover {
+            background: #2563eb;
+        }
+
+        .btn-clear-data {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-clear-data:hover {
+            background: #dc2626;
+        }
+
+        .autosave-indicator {
+            font-size: 11px;
+            color: #10b981;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .autosave-indicator::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- COVER PAGE -->
+        <div class="page" style="background-image: url(&#39;https://images.unsplash.com/photo-1505142468610-359e7d316be0?w=1920&#39;); background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center;">
+            <div style="background: rgba(0, 0, 0, 0.85); padding: 60px 80px; text-align: center; border: 3px solid #dc2626; backdrop-filter: blur(10px); max-width: 800px;">
+                <h1 style="font-size: 48px; color: #ffffff; font-weight: 700; letter-spacing: 4px; margin-bottom: 20px; text-transform: uppercase;">SERVICE AGREEMENT</h1>
+                <p style="font-size: 20px; color: #dc2626; font-weight: 600; letter-spacing: 2px; margin-bottom: 40px;">CORE FIRE PROTECTION</p>
+                <div style="width: 200px; height: 2px; background: #dc2626; margin: 0 auto 40px;"></div>
+                <p id="coverCustomerName" style="font-size: 24px; color: #e5e5e5; font-weight: 600; min-height: 40px;">229 Woodlands Road, Glasgow G3 6LW</p>
+            </div>
+        </div>
+
+        <!-- INTRODUCTION LETTER -->
+        <div class="page" style="background: #0a0a0a; padding: 35px 45px;">
+            <div style="margin-bottom: 22px;">
+                <span style="color: #999; font-size: 12px;">Dear </span>
+                <input type="text" id="recipientName" placeholder="Recipient Name" style="width: 250px; padding: 2px 10px 8px 10px; border: none; border-bottom: 1px solid #dc2626; background: transparent; color: #ffffff; font-size: 13px; line-height: 1.6;">
+                <span style="color: #999; font-size: 12px;">,</span>
+            </div>
+            
+            <div style="color: #e5e5e5; font-size: 11px; line-height: 2; max-width: 1100px;">
+                <p style="margin-bottom: 16px;">On behalf of Core Fire Protection, I am pleased to present our service agreement proposal for the planned preventative maintenance of Fire, Security, and Safety systems.</p>
+                
+                <p style="margin-bottom: 16px;">
+                    This agreement is proposed between Core Fire Ltd T/A Core Fire Protection ("The Service Provider") and 
+                    <input type="text" id="customerNameLetter" placeholder="Customer Company Name" style="width: 320px; padding: 2px 10px 8px 10px; border: none; border-bottom: 1px solid #dc2626; background: rgba(220, 38, 38, 0.1); color: #ffffff; font-size: 13px; margin: 0 4px; line-height: 1.6;" oninput="updateCoverCustomerName()">
+                    ("the Customer") for the service and maintenance of the systems specified within this document.
+                </p>
+                
+                <p style="margin-bottom: 16px;">Our proposal includes scheduled preventative maintenance visits per annum, in line with the recommendations set out in the latest British Standards in accordance to the provided schedule of rates that presents the frequency of visits and associated annual costs.</p>
+                
+                <p style="margin-bottom: 16px;">This agreement provides a structured service framework that outlines expectations and service delivery programs for both parties. It is intended as a working document that may evolve to accommodate changing needs.</p>
+                
+                <p style="margin-bottom: 16px;">The agreement covers a 12 month period from the date of acceptance on a rolling basis. Our estimate assumes unrestricted access to all relevant areas for our engineers, ensuring continuous and uninterrupted work. While we will make every effort to coordinate with other suppliers and trades, any delays or disruptions caused by third parties may result in additional charges.</p>
+                
+                <p style="margin-bottom: 16px;">Unless otherwise agreed, all work will be carried out during our standard business hours. Any services required outside these hours, including overtime, weekends, or bank holidays, can be arranged but may be subject to additional costs.</p>
+                
+                <p style="margin-bottom: 16px;">This document and its terms are directly linked to the systems covered under this agreement, incorporating the relevant terms and conditions for the duration of the Service Level Agreement.</p>
+                
+                <p style="margin-bottom: 16px;">Should you require any further information or clarification, please do not hesitate to contact me.</p>
+                
+                <p style="margin-bottom: 5px;">Yours sincerely,</p>
+                <p style="margin-top: 28px;">
+                    <input type="text" id="senderName" placeholder="Your Name" style="width: 250px; padding: 2px 10px 8px 10px; border: none; border-bottom: 1px solid #dc2626; background: transparent; color: #dc2626; font-size: 13px; font-weight: 600; line-height: 1.6;">
+                </p>
+                <p style="color: #999; font-size: 10px; margin-top: 6px;">Core Fire Protection</p>
+            </div>
+        </div>
+
+        <!-- AGREEMENT AND CUSTOMER SCHEDULE -->
+        <div class="page">
+            <div class="header">
+                <h1>SERVICE AGREEMENT</h1>
+                <p>Agreement and Customer Schedule</p>
+            </div>
+            
+            <div style="background: #0a0a0a; padding: 30px 45px;">
+                <div style="display: grid; grid-template-columns: 160px 1fr; gap: 20px; row-gap: 24px;">
+                    <div style="color: #dc2626; font-weight: 700; font-size: 12px; text-transform: uppercase; padding-top: 8px;">DATE</div>
+                    <div>
+                        <input type="date" id="contractDate" style="width: 200px; padding: 10px; border: 1px solid #333; background: #1a1a1a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                    </div>
+                    
+                    <div style="color: #dc2626; font-weight: 700; font-size: 12px; text-transform: uppercase; padding-top: 8px;">CLIENT</div>
+                    <div>
+                        <input type="text" id="clientName" placeholder="Enter client company name" style="width: 100%; max-width: 500px; padding: 10px; border: 1px solid #333; background: #1a1a1a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                    </div>
+                    
+                    <div style="color: #dc2626; font-weight: 700; font-size: 12px; text-transform: uppercase; padding-top: 8px;">CONTACT</div>
+                    <div>
+                        <input type="text" id="contactName" placeholder="Enter contact person name" style="width: 100%; max-width: 500px; padding: 10px; border: 1px solid #333; background: #1a1a1a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                    </div>
+                    
+                    <div style="color: #dc2626; font-weight: 700; font-size: 12px; text-transform: uppercase; padding-top: 8px;">LOCATION</div>
+                    <div>
+                        <input type="text" id="siteLocation" placeholder="Enter site address and postcode" style="width: 100%; max-width: 700px; padding: 10px; border: 1px solid #333; background: #1a1a1a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                    </div>
+                    
+                    <div style="color: #dc2626; font-weight: 700; font-size: 12px; text-transform: uppercase; padding-top: 8px;">CONTRACT NO.</div>
+                    <div>
+                        <input type="text" id="contractNumber" placeholder="Enter contract reference number" style="width: 250px; padding: 10px; border: 1px solid #333; background: #1a1a1a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                    </div>
+                    
+                    <div style="color: #dc2626; font-weight: 700; font-size: 12px; text-transform: uppercase; padding-top: 8px;">SERVICE<br>DESCRIPTION</div>
+                    <div>
+                        <div style="background: #1a1a1a; border: 1px solid #333; padding: 18px; min-height: 150px; max-height: 400px; overflow-y: auto; font-size: 11px; color: #e5e5e5; line-height: 1.8; border-radius: 4px;">
+                            <div style="color: rgb(153, 153, 153); font-style: italic; margin-bottom: 12px; display: none;" id="serviceDescPlaceholder">
+                                Selected services will automatically appear here when you check the boxes below...
+                            </div>
+                            <div id="serviceDescriptionContent"><p style="margin-bottom: 14px;">This following is a proposed mutual agreement between <strong>Core Fire Ltd T/A Core Fire Protection</strong> ("Core") and <strong><span style="color: #dc2626;">229 Woodlands Road, Glasgow G3 6LW</span></strong> for the Inspection and Maintenance of the following:</p><div style="margin-bottom: 16px;"><strong style="color: #dc2626;">Portable Fire Equipment:</strong><div style="margin-left: 15px; margin-top: 6px;">o Inspection &amp; Maintenance of Portable Fire Extinguishers</div></div><div style="margin-bottom: 16px;"><strong style="color: #dc2626;">Additional Services:</strong><div style="margin-left: 15px; margin-top: 6px;">o Fire Detection &amp; Alarm System Takeover / Special Inspection</div><div style="margin-left: 15px; margin-top: 6px;">o Inspection &amp; Maintenance of Fire Detection &amp; Alarm</div><div style="margin-left: 15px; margin-top: 6px;">o Intruder Detection &amp; Alarm System Takeover / Special Inspection</div><div style="margin-left: 15px; margin-top: 6px;">o Inspection &amp; Maintenance of Intruder Detection &amp; Alarm</div><div style="margin-left: 15px; margin-top: 6px;">o Initial Take Over and Setup of Monitoring Including Police and Fire Service Connection</div><div style="margin-left: 15px; margin-top: 6px;">o Fire &amp; Intruder Monitoring</div><div style="margin-left: 15px; margin-top: 6px;">o Inspection &amp; Maintenance of Access Control System</div><div style="margin-left: 15px; margin-top: 6px;">o Inspection &amp; Maintenance of Disabled Refuge System</div><div style="margin-left: 15px; margin-top: 6px;">o Inspection &amp; Maintenance of Disabled Persons Call System</div><div style="margin-left: 15px; margin-top: 6px;">o Inspection &amp; Maintenance of Emergency Lighting</div><div style="margin-left: 15px; margin-top: 6px;">o Inspection &amp; Maintenance of Disabled Toilet Alarm</div><div style="margin-left: 15px; margin-top: 6px;">o Nimbus Fire Alarm Remote Management &amp; Monitoring</div><div style="margin-left: 15px; margin-top: 6px;">o Fire Curtain Inspection &amp; Maintenance</div></div><p style="margin-top: 14px; font-style: italic; color: #999;">Our proposal is to provide preventative and reactive maintenance visits in accordance to relevant standards.</p></div>
+                        </div>
+                    </div>
+                    
+                    <div style="color: #dc2626; font-weight: 700; font-size: 12px; text-transform: uppercase; align-self: start; padding-top: 8px;">DURATION</div>
+                    <div>
+                        <div style="background: #1a1a1a; border: 1px solid #333; padding: 18px; font-size: 11px; color: #e5e5e5; line-height: 1.8; border-radius: 4px;">
+                            <p style="margin-bottom: 12px;">This Agreement is effective for an initial term of <strong style="color: #dc2626;">twelve (12) months</strong> from the date of acceptance.</p>
+                            <p>Upon expiration, the Agreement will automatically renew for subsequent 12-month terms. To terminate, either party must provide written notice of cancellation to the other party at least <strong style="color: #dc2626;">ninety (90) days</strong> before the end of the current term.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SERVICE AND RATES SECTION - PAGE 1 -->
+        <div class="page" id="servicesPage1">
+            <div class="header">
+                <h1>SERVICE SCHEDULE &amp; RATES</h1>
+                <p>Fire Protection, Automatic Sprinkler Systems &amp; PPM Inspections</p>
+            </div>
+            
+            <!-- Save/Load Controls and Renewal Tracker -->
+            <div style="padding: 15px; background: #0a0a0a; border-bottom: 1px solid #333;">
+                <div class="save-load-controls">
+                    <button class="btn-save" onclick="saveFormData()">💾 Save Draft</button>
+                    <button class="btn-load" onclick="loadFormData()">📂 Load Draft</button>
+                    <button class="btn-clear-data" onclick="clearSavedData()">🗑 Clear Saved Data</button>
+                    <span id="autosaveIndicator" class="autosave-indicator" style="display: none;">Auto-saved</span>
+                </div>
+
+                <!-- Contract Renewal Tracker -->
+                <div class="renewal-tracker">
+                    <div style="color: #dc2626; font-size: 12px; font-weight: 700; margin-bottom: 10px; text-transform: uppercase;">Contract Renewal Status</div>
+                    <div id="renewalStatus" class="renewal-status status-active">
+                        <div class="status-indicator"></div>
+                        <span id="renewalStatusText" class="days-remaining">Enter start and end dates to track renewal</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px;">
+                        <div>
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 4px;">Auto-Renewal</label>
+                            <select id="autoRenewal" style="width: 100%; padding: 6px; background: #1a1a1a; color: #fff; border: 1px solid #333; border-radius: 4px; font-size: 11px;" onchange="updateRenewalStatus()">
+                                <option value="yes">Yes - Auto Renews</option>
+                                <option value="no">No - Manual Renewal</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 4px;">Notice Period (Days)</label>
+                            <input type="number" id="noticePeriod" value="90" min="0" style="width: 100%; padding: 6px; background: #1a1a1a; color: #fff; border: 1px solid #333; border-radius: 4px; font-size: 11px;" onchange="updateRenewalStatus()">
+                        </div>
+                        <div>
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 4px;">Next Renewal Date</label>
+                            <span id="nextRenewalDate" style="color: #ffffff; font-size: 12px; padding: 6px 0; display: block;">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <div class="control-group">
+                    <button class="btn btn-primary" onclick="selectAll()">✓ Select All</button>
+                    <button class="btn btn-secondary" onclick="deselectAll()">✗ Clear All</button>
+                    <button class="btn btn-success" onclick="resetDefaults()">↻ Reset</button>
+                </div>
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="searchInput" placeholder="Search services..." onkeyup="filterServices()">
+                </div>
+                <div class="control-group">
+                    <button class="btn btn-primary" onclick="exportSelectedToHTML()">💾 Export Selected</button>
+                    <button class="btn btn-secondary" onclick="window.print()">🖨 Print</button>
+                </div>
+            </div>
+            
+            <div style="padding: 15px; background: #0a0a0a;">
+                <table id="servicesTable">
+                    <thead>
+                        <tr>
+                            <th style="width: 45px;">Select</th>
+                            <th style="width: 38%;">Service Description</th>
+                            <th style="width: 75px;">Qty/Hours</th>
+                            <th style="width: 180px;">Pricing</th>
+                            <th style="width: 110px;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="servicesBody"><tr data-index="0">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-0" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Fire Detection &amp; Alarm System Takeover / Special Inspection</div>
+                        <div class="service-details">Review &amp; verify all existing documentation, including certificates, reports, drawings, specifications, manuals, logbooks, and commissioning records. Test system compliance with employer requirements, documenting findings, defects, and recommended corrective actions.</div>
+                        <span class="standard-code">BS5839 Part 1 2025</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(0)"><span class="visit-type one-off">ONE OFF</span></td>
+                    <td>£<input type="number" class="price-input" value="250.00" min="0" step="0.01" onchange="updateServiceTotal(0)"></td>
+                    <td class="total-cell">£<span id="total-0">250.00</span></td>
+                </tr><tr data-index="1">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-1" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Inspection &amp; Maintenance of Fire Detection &amp; Alarm</div>
+                        <div class="service-details">Annual, Bi-Annual &amp; Quarterly Planned Preventative Maintenance in accordance with BS5839-1. Includes for asset register, defect rectification reports and inspection reports. Verification of cause &amp; effect, audibility, standby capacity, and fault monitoring.</div>
+                        <span class="standard-code">BS5839-1:2025</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="2" min="0" onchange="updateServiceTotal(1)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="750.00" min="0" step="0.01" onchange="updateServiceTotal(1)"></td>
+                    <td class="total-cell">£<span id="total-1">1500.00</span></td>
+                </tr><tr data-index="2">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-2" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Intruder Detection &amp; Alarm System Takeover / Special Inspection</div>
+                        <div class="service-details">Review and verify all existing documentation, including certificates, reports, drawings, specifications, manuals, logbooks, and commissioning records. Test system compliance with employer requirements, documenting findings, defects, and recommended corrective actions.</div>
+                        <span class="standard-code">EN 50131 / PD6662</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(2)"><span class="visit-type one-off">ONE OFF</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(2)"></td>
+                    <td class="total-cell">£<span id="total-2">0.00</span></td>
+                </tr><tr data-index="3">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-3" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Inspection &amp; Maintenance of Intruder Detection &amp; Alarm</div>
+                        <div class="service-details">Annual &amp; Bi-Annual Planned Preventative Maintenance in accordance with EN 50131 and PD6662. Includes for asset register, defect rectification reports and inspection reports. Verification of signalling path integrity and alarm transmission.</div>
+                        <span class="standard-code">EN 50131 / PD6662</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(3)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(3)"></td>
+                    <td class="total-cell">£<span id="total-3">0.00</span></td>
+                </tr><tr data-index="4">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-4" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Initial Take Over and Setup of Monitoring Including Police and Fire Service Connection</div>
+                        <div class="service-details">Complete initial setup and configuration of alarm receiving centre (ARC) monitoring services. Includes registration with police and fire services, URN allocation, dual path signalling setup, contact verification procedures, and full system commissioning to ensure compliant emergency response protocols.</div>
+                        <span class="standard-code">BS EN 50518 / BS 5979</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(4)"><span class="visit-type one-off">ONE OFF</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(4)"></td>
+                    <td class="total-cell">£<span id="total-4">0.00</span></td>
+                </tr><tr data-index="5">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-5" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Fire &amp; Intruder Monitoring</div>
+                        <div class="service-details">Annual monitoring provision &amp; service management. Includes ongoing connection via dual path (DP3) approved ARC, with fire &amp; police response where applicable. Compliant with BS EN 50518, BS 5979, and police URN requirements.</div>
+                        <span class="standard-code">BS EN 50518 / BS 5979 / PD6662</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(5)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(5)"></td>
+                    <td class="total-cell">£<span id="total-5">0.00</span></td>
+                </tr><tr data-index="6">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-6" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Inspection &amp; Maintenance of Portable Fire Extinguishers</div>
+                        <div class="service-details">Includes labour, inspection fee, calibrated weighing, small spares (O'rings, gauge testing), labels and tamper seals. Includes for online asset register, defect record, and inspection certificate. Annual inspection &amp; maintenance in accordance with BS5306-3:2017 and BS5306-8:2012. Service priced per extinguisher unit.</div>
+                        <span class="standard-code">BS5306-3:2017</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(6)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>
+                        <div class="extinguisher-pricing">
+                            <div class="extinguisher-field">
+                                <label class="field-label">Qty:</label>
+                                <input type="number" class="extinguisher-input" id="ext-qty-6" value="0" min="0" onchange="updateExtinguisherPricing(6)">
+                            </div>
+                            <div class="extinguisher-field">
+                                <label class="field-label">Price/Unit:</label>
+                                £<input type="number" class="extinguisher-input" id="ext-price-6" value="0.00" min="0" step="0.01" onchange="updateExtinguisherPricing(6)">
+                            </div>
+                        </div>
+                    </td>
+                    <td class="total-cell">£<span id="total-6">0.00</span></td>
+                </tr><tr data-index="7">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-7" onchange="updateTotals()">
+                    </td>
+                    <td>
+                        <div class="service-title">Inspection &amp; Maintenance of CCTV System</div>
+                        <div class="service-details">Annual &amp; Bi-Annual Planned Preventative Maintenance in accordance with BS EN 62676 &amp; NSI NCP 104 Code of Practice. Includes inspection of field devices, recording equipment, network health, remote connectivity, and image quality testing.</div>
+                        <span class="standard-code">BS EN 62676 / NCP 104</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(7)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(7)"></td>
+                    <td class="total-cell">£<span id="total-7">0.00</span></td>
+                </tr><tr data-index="8">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-8" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Inspection &amp; Maintenance of Access Control System</div>
+                        <div class="service-details">Annual &amp; Bi-Annual Planned Preventative Maintenance in accordance with BS EN 60839-11-1 &amp; NSI NCP 109 Code of Practice. Includes inspection of control equipment, locking devices, user interface devices, cabling, and battery standby capacity.</div>
+                        <span class="standard-code">BS EN 60839 / NCP 109</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(8)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(8)"></td>
+                    <td class="total-cell">£<span id="total-8">0.00</span></td>
+                </tr><tr data-index="9">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-9" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Inspection &amp; Maintenance of Disabled Refuge System</div>
+                        <div class="service-details">Annual &amp; Bi-Annual Planned Preventative Maintenance in accordance with BS5839-9. Includes inspection of outstations, control equipment, power supplies, and fault monitoring.</div>
+                        <span class="standard-code">BS5839-9:2021</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(9)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(9)"></td>
+                    <td class="total-cell">£<span id="total-9">0.00</span></td>
+                </tr><tr data-index="10">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-10" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Inspection &amp; Maintenance of Disabled Persons Call System</div>
+                        <div class="service-details">Annual &amp; Bi-Annual Planned Preventative Maintenance. Includes inspection of pull cords, reset points, alarm indicators, control modules, and integration with WC alarms.</div>
+                        <span class="standard-code">BS8300 / BS 9999</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(10)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(10)"></td>
+                    <td class="total-cell">£<span id="total-10">0.00</span></td>
+                </tr><tr data-index="11">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-11" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Inspection &amp; Maintenance of Emergency Lighting</div>
+                        <div class="service-details">Annual, Bi-Annual &amp; Monthly Planned Preventative Maintenance in accordance with BS5266-1. Includes duration testing, visual inspection, labelling, logbook updates, asset register, and inspection certificate.</div>
+                        <span class="standard-code">BS5266-1:2023</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(11)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(11)"></td>
+                    <td class="total-cell">£<span id="total-11">0.00</span></td>
+                </tr><tr data-index="12">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-12" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Inspection &amp; Maintenance of Gas &amp; Watermist Fire Suppression</div>
+                        <div class="service-details">Annual &amp; Bi-Annual Planned Preventative Maintenance in accordance with BS EN 15004 (Gas) and BS 8489 (Watermist). Includes inspection of cylinders, pipework, nozzles, control panels, and room integrity testing.</div>
+                        <span class="standard-code">BS EN 15004 / BS 8489</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(12)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>
+                        <div class="custom-pricing">
+                            <div class="pricing-field">
+                                <label class="field-label">Annual Qty:</label>
+                                <input type="number" class="custom-input" id="system-qty-annual-12" value="0" min="0" onchange="updateSystemPricing(12)">
+                            </div>
+                            <div class="pricing-field">
+                                <label class="field-label">Annual £:</label>
+                                £<input type="number" class="custom-input" id="system-price-annual-12" value="0.00" min="0" step="0.01" onchange="updateSystemPricing(12)">
+                            </div>
+                            <div class="pricing-field" style="margin-top: 8px;">
+                                <label class="field-label">Bi-Annual Qty:</label>
+                                <input type="number" class="custom-input" id="system-qty-biannual-12" value="0" min="0" onchange="updateSystemPricing(12)">
+                            </div>
+                            <div class="pricing-field">
+                                <label class="field-label">Bi-Annual £:</label>
+                                £<input type="number" class="custom-input" id="system-price-biannual-12" value="0.00" min="0" step="0.01" onchange="updateSystemPricing(12)">
+                            </div>
+                        </div>
+                    </td>
+                    <td class="total-cell">£<span id="total-12">0.00</span></td>
+                </tr><tr data-index="13">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-13" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Inspection &amp; Maintenance of Disabled Toilet Alarm</div>
+                        <div class="service-details">Annual Planned Preventative Maintenance in accordance with BS8300 &amp; BS 9999. Includes inspection of pull cords, visual indicators, reset points, and system functionality checks.</div>
+                        <span class="standard-code">BS8300 / BS 9999</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(13)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="100.00" min="0" step="0.01" onchange="updateServiceTotal(13)"></td>
+                    <td class="total-cell">£<span id="total-13">100.00</span></td>
+                </tr><tr data-index="14">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-14" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Nimbus Fire Alarm Remote Management &amp; Monitoring</div>
+                        <div class="service-details">Provision of remote management via Nimbus cloud platform. Includes monitoring of events, fault notifications, compliance reporting, and client dashboard access. Integrated with BS5839-1 planned maintenance schedule.</div>
+                        <span class="standard-code">BS5839-1:2025</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(14)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="100.00" min="0" step="0.01" onchange="updateServiceTotal(14)"></td>
+                    <td class="total-cell">£<span id="total-14">100.00</span></td>
+                </tr><tr data-index="15">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-15" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Fire Curtain Inspection &amp; Maintenance</div>
+                        <div class="service-details">Annual &amp; Bi-Annual Planned Preventative Maintenance in accordance with BS8524-1. Includes inspection of deployment system, fabric condition, drive mechanisms, control panel, and emergency interfaces.</div>
+                        <span class="standard-code">BS8524-1:2013</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(15)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="100.00" min="0" step="0.01" onchange="updateServiceTotal(15)"></td>
+                    <td class="total-cell">£<span id="total-15">100.00</span></td>
+                </tr></tbody>
+                </table>
+            </div>
+            
+            <div class="summary">
+                <div class="summary-item">
+                    <div class="summary-label">Selected Services</div>
+                    <div class="summary-value" id="selectedCount">23</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">Total Qty/Hours</div>
+                    <div class="summary-value" id="totalVisits">29</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">One-Off Total</div>
+                    <div class="summary-value" id="oneOffTotal">£250.00</div>
+                </div>
+                <div class="summary-item" style="background: rgba(255, 107, 107, 0.2); padding: 15px 25px; border: 1px solid rgba(255, 107, 107, 0.5); border-radius: 4px;">
+                    <div class="summary-label">Emergency/Remote</div>
+                    <div class="summary-value" id="emergencyTotal" style="color: #ff6b6b;">£0.00</div>
+                </div>
+                <div class="summary-item summary-total">
+                    <div class="summary-label">Annual Total</div>
+                    <div class="summary-value" id="grandTotal">£1900.00</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SERVICE AND RATES SECTION - PAGE 2 (CONTINUATION) -->
+        <div class="page" id="servicesPage2" style="display: block;">
+            <div class="header">
+                <h1>SERVICE SCHEDULE &amp; RATES</h1>
+                <p>Continued from previous page</p>
+            </div>
+            
+            <div style="padding: 15px; background: #0a0a0a;">
+                <table id="servicesTable2">
+                    <thead>
+                        <tr>
+                            <th style="width: 45px;">Select</th>
+                            <th style="width: 38%;">Service Description</th>
+                            <th style="width: 75px;">Qty/Hours</th>
+                            <th style="width: 180px;">Pricing</th>
+                            <th style="width: 110px;">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="servicesBody2"><tr data-index="16">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-16" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Inspection &amp; Maintenance of Dry &amp; Wet Risers</div>
+                        <div class="service-details">Annual &amp; Bi-Annual Planned Preventative Maintenance in accordance with BS9990. Includes wet pressure testing, dry air testing, inspection of landing valves, drain valves, and inlet connections.</div>
+                        <span class="standard-code">BS9990:2015</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(16)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>
+                        <div class="custom-pricing">
+                            <div class="pricing-field">
+                                <label class="field-label">Annual Qty:</label>
+                                <input type="number" class="custom-input" id="riser-qty-annual-16" value="0" min="0" onchange="updateRiserPricing(16)">
+                            </div>
+                            <div class="pricing-field">
+                                <label class="field-label">Annual £:</label>
+                                £<input type="number" class="custom-input" id="riser-price-annual-16" value="100.00" min="0" step="0.01" onchange="updateRiserPricing(16)">
+                            </div>
+                            <div class="pricing-field" style="margin-top: 8px;">
+                                <label class="field-label">Bi-Annual Qty:</label>
+                                <input type="number" class="custom-input" id="riser-qty-biannual-16" value="0" min="0" onchange="updateRiserPricing(16)">
+                            </div>
+                            <div class="pricing-field">
+                                <label class="field-label">Bi-Annual £:</label>
+                                £<input type="number" class="custom-input" id="riser-price-biannual-16" value="0.00" min="0" step="0.01" onchange="updateRiserPricing(16)">
+                            </div>
+                        </div>
+                    </td>
+                    <td class="total-cell">£<span id="total-16">0.00</span></td>
+                </tr><tr data-index="17">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-17" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Inspection &amp; Maintenance of Fire Hydrants</div>
+                        <div class="service-details">Annual inspection and flow/pressure testing in accordance with BS9990. Includes inspection of outlet, spindle, chamber, cover, drainage, and lubrication. Results recorded in asset register with test certificates.</div>
+                        <span class="standard-code">BS9990:2015</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(17)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>
+                        <div class="custom-pricing">
+                            <div class="pricing-field">
+                                <label class="field-label">Qty:</label>
+                                <input type="number" class="custom-input" id="hydrant-qty-17" value="0" min="0" onchange="updateHydrantPricing(17)">
+                            </div>
+                            <div class="pricing-field">
+                                <label class="field-label">Price:</label>
+                                £<input type="number" class="custom-input" id="hydrant-price-17" value="100.00" min="0" step="0.01" onchange="updateHydrantPricing(17)">
+                            </div>
+                        </div>
+                    </td>
+                    <td class="total-cell">£<span id="total-17">0.00</span></td>
+                </tr><tr data-index="18">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-18" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Sprinkler System: Major Pump Service</div>
+                        <div class="service-details">Complete inspection and functional testing of pump assembly, including motor/engine, bearings, seals, and couplings. Oil and lubrication checks/replacement. Cleaning and inspection of strainers and filters. Flow test and pressure verification against design specifications.</div>
+                        <span class="standard-code">BS EN 12845 / NFPA 25</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(18)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="100.00" min="0" step="0.01" onchange="updateServiceTotal(18)"></td>
+                    <td class="total-cell">£<span id="total-18">100.00</span></td>
+                </tr><tr data-index="19">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-19" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Sprinkler System: Minor Pump Service</div>
+                        <div class="service-details">General inspection of pump and driver. Lubrication check and topping up as necessary. Operational test run. Inspection of alignment, couplings, and gland seals. Minor adjustments and tightening as needed.</div>
+                        <span class="standard-code">BS EN 12845 / NFPA 25</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(19)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(19)"></td>
+                    <td class="total-cell">£<span id="total-19">0.00</span></td>
+                </tr><tr data-index="20">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-20" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Sprinkler System: Wet Systems Service</div>
+                        <div class="service-details">Inspection of system pipework, valves, gauges, and alarms. Hydrostatic pressure test (if required). Testing of alarm functionality and flow switches. Draining, cleaning, and refilling as necessary.</div>
+                        <span class="standard-code">BS EN 12845 / NFPA 13</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="4" min="0" onchange="updateServiceTotal(20)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(20)"></td>
+                    <td class="total-cell">£<span id="total-20">0.00</span></td>
+                </tr><tr data-index="21">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-21" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Sprinkler System: Dry Systems Service</div>
+                        <div class="service-details">Inspection of pipework integrity and dry pipe valve functionality. Air compressor operation and pressure switch testing. Trip test of dry pipe valve to ensure proper activation.</div>
+                        <span class="standard-code">BS EN 12845 / NFPA 13</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="3" min="0" onchange="updateServiceTotal(21)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(21)"></td>
+                    <td class="total-cell">£<span id="total-21">0.00</span></td>
+                </tr><tr data-index="22">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-22" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Sprinkler System: Foam System Service</div>
+                        <div class="service-details">Inspection of foam proportioning equipment, valves, and piping. Foam concentrate quality and level checks. Testing of discharge and proportioning accuracy. Verification of detection and control systems.</div>
+                        <span class="standard-code">BS EN 13565 / NFPA 11</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(22)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(22)"></td>
+                    <td class="total-cell">£<span id="total-22">0.00</span></td>
+                </tr><tr data-index="23">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-23" onchange="updateTotals()" checked="">
+                    </td>
+                    <td>
+                        <div class="service-title">Sprinkler System: Deluge System Service</div>
+                        <div class="service-details">Full inspection of system valves, strainers, and pipework. Functional trip test of deluge valve with water flow confirmation. Verification of detection, release, and alarm functions.</div>
+                        <span class="standard-code">BS EN 12845 / NFPA 13</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="1" min="0" onchange="updateServiceTotal(23)"><span class="visit-type annual">ANNUAL</span></td>
+                    <td>£<input type="number" class="price-input" value="0.00" min="0" step="0.01" onchange="updateServiceTotal(23)"></td>
+                    <td class="total-cell">£<span id="total-23">0.00</span></td>
+                </tr><tr class="emergency-header-row">
+                        <td colspan="5">
+                            <div class="emergency-header-text">
+                                🚨 EMERGENCY CALLOUT &amp; REMOTE SERVICES - 24/7 RESPONSE 🚨
+                            </div>
+                        </td>
+                    </tr><tr data-index="24">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-24" onchange="updateTotals()">
+                    </td>
+                    <td>
+                        <div class="service-title">🚨 Emergency Callout - 24/7 365 Days (Out of Hours)</div>
+                        <div class="service-details">24/7 emergency response service for contracted clients. Available on weekends and bank holidays. Response times may vary due to travel and weather conditions. Contact Customer Service Desk: 0141 433 1934 or service@corefire.co.uk</div>
+                        <span class="standard-code">24/7 Response</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="0" min="0" onchange="updateServiceTotal(24)"></td>
+                    <td>£<input type="number" class="price-input" value="195.00" min="0" step="0.01" onchange="updateServiceTotal(24)"></td>
+                    <td class="total-cell">£<span id="total-24">0.00</span></td>
+                </tr><tr data-index="25">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-25" onchange="updateTotals()">
+                    </td>
+                    <td>
+                        <div class="service-title">🚨 Time on Site per Engineer (Emergency)</div>
+                        <div class="service-details">Emergency engineer time on site charged per hour after initial callout. Applicable for out of hours, weekends and bank holiday emergencies.</div>
+                        <span class="standard-code">Per Hour</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="0" min="0" onchange="updateServiceTotal(25)"></td>
+                    <td>£<input type="number" class="price-input" value="140.00" min="0" step="0.01" onchange="updateServiceTotal(25)"></td>
+                    <td class="total-cell">£<span id="total-25">0.00</span></td>
+                </tr><tr data-index="26">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-26" onchange="updateTotals()">
+                    </td>
+                    <td>
+                        <div class="service-title">🚨 Planned Ad Hoc Service - Attendance Charge</div>
+                        <div class="service-details">Systems Engineer attendance charge for planned ad hoc service visits. Non-emergency scheduled maintenance and repairs.</div>
+                        <span class="standard-code">Ad Hoc</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="0" min="0" onchange="updateServiceTotal(26)"></td>
+                    <td>£<input type="number" class="price-input" value="150.00" min="0" step="0.01" onchange="updateServiceTotal(26)"></td>
+                    <td class="total-cell">£<span id="total-26">0.00</span></td>
+                </tr><tr data-index="27">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-27" onchange="updateTotals()">
+                    </td>
+                    <td>
+                        <div class="service-title">🚨 Subsequent Time on Site per Engineer (Ad Hoc)</div>
+                        <div class="service-details">Additional time on site for planned ad hoc service visits, charged per hour after initial attendance charge.</div>
+                        <span class="standard-code">Ad Hoc</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="0" min="0" onchange="updateServiceTotal(27)"></td>
+                    <td>£<input type="number" class="price-input" value="95.00" min="0" step="0.01" onchange="updateServiceTotal(27)"></td>
+                    <td class="total-cell">£<span id="total-27">0.00</span></td>
+                </tr><tr data-index="28">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-28" onchange="updateTotals()">
+                    </td>
+                    <td>
+                        <div class="service-title">💻 Remote Diagnostics - Operator Generates Reset Code</div>
+                        <div class="service-details">Remote support service where operator generates system reset codes to resolve issues without site attendance.</div>
+                        <span class="standard-code">Remote</span>
+                        
+                    </td>
+                    <td><input type="number" class="visits-input" value="0" min="0" onchange="updateServiceTotal(28)"></td>
+                    <td>£<input type="number" class="price-input" value="25.00" min="0" step="0.01" onchange="updateServiceTotal(28)"></td>
+                    <td class="total-cell">£<span id="total-28">0.00</span></td>
+                </tr><tr data-index="29">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-29" onchange="updateTotals()">
+                    </td>
+                    <td>
+                        <div class="service-title">💻 Remote Diagnostics - Operator Remotely Controls System</div>
+                        <div class="service-details">Remote control of fire alarm and security systems by qualified operator for diagnostics and issue resolution.</div>
+                        <span class="standard-code">Remote</span>
+                        <span style="font-size: 9px; color: #fbbf24; margin-left: 8px;">Charged: Per 0.5hr</span>
+                    </td>
+                    <td><input type="number" class="visits-input" value="0" min="0" onchange="updateServiceTotal(29)"></td>
+                    <td>£<input type="number" class="price-input" value="32.50" min="0" step="0.01" onchange="updateServiceTotal(29)"></td>
+                    <td class="total-cell">£<span id="total-29">0.00</span></td>
+                </tr><tr data-index="30">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-30" onchange="updateTotals()">
+                    </td>
+                    <td>
+                        <div class="service-title">💻 Remote Diagnostics - Engineer Telephone Advice</div>
+                        <div class="service-details">Technical support and advice provided by qualified engineer via telephone to resolve system issues.</div>
+                        <span class="standard-code">Remote</span>
+                        <span style="font-size: 9px; color: #fbbf24; margin-left: 8px;">Charged: Per 0.5hr</span>
+                    </td>
+                    <td><input type="number" class="visits-input" value="0" min="0" onchange="updateServiceTotal(30)"></td>
+                    <td>£<input type="number" class="price-input" value="32.50" min="0" step="0.01" onchange="updateServiceTotal(30)"></td>
+                    <td class="total-cell">£<span id="total-30">0.00</span></td>
+                </tr><tr data-index="31">
+                    <td class="checkbox-wrapper">
+                        <input type="checkbox" id="service-31" onchange="updateTotals()">
+                    </td>
+                    <td>
+                        <div class="service-title">💻 Remote Diagnostics - Operator Silences Fire Alarm</div>
+                        <div class="service-details">Remote silencing of fire alarm systems by operator to manage false alarms and system testing.</div>
+                        <span class="standard-code">Remote</span>
+                        <span style="font-size: 9px; color: #fbbf24; margin-left: 8px;">Charged: Per 0.5hr</span>
+                    </td>
+                    <td><input type="number" class="visits-input" value="0" min="0" onchange="updateServiceTotal(31)"></td>
+                    <td>£<input type="number" class="price-input" value="32.50" min="0" step="0.01" onchange="updateServiceTotal(31)"></td>
+                    <td class="total-cell">£<span id="total-31">0.00</span></td>
+                </tr></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- MAINTENANCE AGREEMENT -->
+        <div class="page" style="background: #0a0a0a; padding-bottom: 40px;">
+            <div class="header">
+                <h1>MAINTENANCE AGREEMENT</h1>
+            </div>
+            
+            <div style="padding: 35px 45px 60px 45px;">
+                <div style="margin-bottom: 28px;">
+                    <h2 style="color: #dc2626; font-size: 14px; font-weight: 700; text-transform: uppercase; margin-bottom: 14px; letter-spacing: 0.5px;">AGREEMENT OVERVIEW</h2>
+                    <div style="color: #e5e5e5; font-size: 11px; line-height: 1.9; background: #1a1a1a; padding: 20px; border-left: 3px solid #dc2626; border-radius: 4px;">
+                        <p style="margin-bottom: 14px;">This following is a proposed mutual agreement between Core Fire Ltd T/A Core Fire Protection ("Core") and 
+                        <input type="text" id="agreementClientName" placeholder="Client Company Name" style="width: 300px; padding: 2px 10px 8px 10px; border: none; border-bottom: 1px solid #dc2626; background: rgba(220, 38, 38, 0.1); color: #ffffff; font-size: 13px; margin: 0 4px; line-height: 1.6;">
+                        T/A 
+                        <input type="text" id="agreementTradingName" placeholder="Trading Name" style="width: 250px; padding: 2px 10px 8px 10px; border: none; border-bottom: 1px solid #dc2626; background: rgba(220, 38, 38, 0.1); color: #ffffff; font-size: 13px; margin: 0 4px; line-height: 1.6;">,
+                        </p>
+                        <p style="margin-bottom: 14px;">
+                        <input type="text" id="agreementAddress" placeholder="Full Address" style="width: 100%; padding: 2px 10px 8px 10px; border: none; border-bottom: 1px solid #dc2626; background: rgba(220, 38, 38, 0.1); color: #ffffff; font-size: 13px; margin: 8px 0 14px 0; line-height: 1.6;">
+                        </p>
+                        <p style="margin-bottom: 14px;">
+                        Company No. 
+                        <input type="text" id="agreementCompanyNo" placeholder="Company Number" style="width: 150px; padding: 2px 10px 8px 10px; border: none; border-bottom: 1px solid #dc2626; background: rgba(220, 38, 38, 0.1); color: #ffffff; font-size: 13px; margin: 0 4px; line-height: 1.6;">
+                        - Registered at 
+                        </p>
+                        <p style="margin-bottom: 14px;">
+                        <input type="text" id="agreementRegisteredAddress" placeholder="Registered Address" style="width: 100%; padding: 2px 10px 8px 10px; border: none; border-bottom: 1px solid #dc2626; background: rgba(220, 38, 38, 0.1); color: #ffffff; font-size: 13px; margin: 8px 0 14px 0; line-height: 1.6;">
+                        </p>
+                        <p>(defined as "The Customer") for the Inspection and Maintenance of Systems listed within this agreement.</p>
+                        
+                        <p style="margin-top: 20px;">This Fire &amp; Security Systems Maintenance Agreement (the "Agreement") is entered into by and between and Core Fire Ltd T/A Core Fire Protection collectively referred to as the "Parties."</p>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 28px;">
+                    <h2 style="color: #dc2626; font-size: 14px; font-weight: 700; text-transform: uppercase; margin-bottom: 14px; letter-spacing: 0.5px;">SERVICES PROVIDED</h2>
+                    <div style="color: #e5e5e5; font-size: 11px; line-height: 1.9; background: #1a1a1a; padding: 20px; border-left: 3px solid #dc2626; border-radius: 4px;">
+                        <p>The Service Provider will perform maintenance services at 
+                        <input type="text" id="serviceLocation" placeholder="Site Location" style="width: 420px; padding: 2px 10px 8px 10px; border: none; border-bottom: 1px solid #dc2626; background: rgba(220, 38, 38, 0.1); color: #ffffff; font-size: 13px; margin: 0 4px; line-height: 1.6;">
+                        in accordance to the schedule of rates. These services include, but are not limited to, PPM Test &amp; Inspections, System Support and Service and necessary repairs or replacements in accordance to service schedule.</p>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 28px;">
+                    <h2 style="color: #dc2626; font-size: 14px; font-weight: 700; text-transform: uppercase; margin-bottom: 14px; letter-spacing: 0.5px;">DURATION OF AGREEMENT</h2>
+                    <div style="color: #e5e5e5; font-size: 11px; line-height: 1.9; background: #1a1a1a; padding: 20px; border-left: 3px solid #dc2626; border-radius: 4px;">
+                        <p>The term of this Agreement shall commence is effective for an initial term of twelve (12) months from the date of acceptance. Upon expiration, the Agreement will automatically renew for subsequent 12-month terms. To terminate, either party must provide written notice of cancellation to the other party at least ninety (90) days before the end of the current term. This Agreement may be renewed upon mutual written agreement of the Parties.</p>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 28px;">
+                    <h2 style="color: #dc2626; font-size: 14px; font-weight: 700; text-transform: uppercase; margin-bottom: 14px; letter-spacing: 0.5px;">CLIENT ACCEPTANCE</h2>
+                    <div style="color: #e5e5e5; font-size: 11px; line-height: 1.9; background: #1a1a1a; padding: 20px; border-left: 3px solid #dc2626; border-radius: 4px;">
+                        <p>I, the Customer accept/s the above Agreement for the provision of the Services at the Sites subject to the following Terms and Conditions: <a href="https://corefire-my.sharepoint.com/:b:/g/personal/ryan_corefire_co_uk/EQ_vky4-mnJGqgAF49yYI5wB3XsL1bAnEIQEByouZgRCVQ?e=VZemSQ" target="_blank" style="color: #dc2626; text-decoration: underline; font-weight: 600;">Core Fire Ltd Service and Maintenance Terms and Conditions 2023</a>.</p>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 35px; margin-top: 40px;">
+                    <div>
+                        <div style="color: #dc2626; font-size: 12px; font-weight: 700; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.5px;">Customer Signatory</div>
+                        
+                        <div style="margin-bottom: 18px;">
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 7px; font-weight: 600;">Full Name</label>
+                            <input type="text" id="customerFullName" placeholder="Enter full name" style="width: 100%; padding: 10px; border: 1px solid #333; background: #0a0a0a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                        </div>
+                        
+                        <div style="margin-bottom: 18px;">
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 7px; font-weight: 600;">Signature</label>
+                            <div class="signature-canvas-container">
+                                <canvas id="customerSignatureCanvas" class="signature-canvas" width="499" height="120"></canvas>
+                                <button type="button" class="signature-clear-btn" onclick="clearSignature(&#39;customerSignatureCanvas&#39;)">Clear</button>
+                            </div>
+                        </div>
+
+                        <div style="margin-bottom: 18px;">
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 7px; font-weight: 600;">Position</label>
+                            <input type="text" id="customerPosition" placeholder="Enter position/title" style="width: 100%; padding: 10px; border: 1px solid #333; background: #0a0a0a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                        </div>
+
+                        <div style="margin-bottom: 18px;">
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 7px; font-weight: 600;">Date</label>
+                            <input type="date" id="customerDate" style="width: 100%; padding: 10px; border: 1px solid #333; background: #0a0a0a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <div style="color: #dc2626; font-size: 12px; font-weight: 700; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.5px;">Core Fire Protection Signatory</div>
+
+                        <div style="margin-bottom: 18px;">
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 7px; font-weight: 600;">Full Name</label>
+                            <input type="text" id="coreFullName" placeholder="Enter full name" style="width: 100%; padding: 10px; border: 1px solid #333; background: #0a0a0a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                        </div>
+
+                        <div style="margin-bottom: 18px;">
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 7px; font-weight: 600;">Signature</label>
+                            <div class="signature-canvas-container">
+                                <canvas id="coreSignatureCanvas" class="signature-canvas" width="499" height="120"></canvas>
+                                <button type="button" class="signature-clear-btn" onclick="clearSignature(&#39;coreSignatureCanvas&#39;)">Clear</button>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 18px;">
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 7px; font-weight: 600;">Position</label>
+                            <input type="text" id="corePosition" placeholder="Enter position/title" style="width: 100%; padding: 10px; border: 1px solid #333; background: #0a0a0a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                        </div>
+                        
+                        <div style="margin-bottom: 18px;">
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 7px; font-weight: 600;">Date</label>
+                            <input type="date" id="coreDate" style="width: 100%; padding: 10px; border: 1px solid #333; background: #0a0a0a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 50px; padding-top: 35px; border-top: 2px solid #333;">
+                    <div style="color: #666; font-size: 10px; font-weight: 700; text-transform: uppercase; margin-bottom: 20px; letter-spacing: 0.5px;">OFFICIAL USE ONLY</div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px;">
+                        <div>
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 7px; font-weight: 600;">Service Agreement Number</label>
+                            <input type="text" id="agreementNumber" placeholder="CORE-9671 RevA" style="width: 100%; padding: 10px; border: 1px solid #333; background: #0a0a0a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                        </div>
+                        
+                        <div>
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 7px; font-weight: 600;">Agreement Start Date</label>
+                            <input type="date" id="startDate" style="width: 100%; padding: 10px; border: 1px solid #333; background: #0a0a0a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                        </div>
+                        
+                        <div>
+                            <label style="color: #999; font-size: 10px; display: block; margin-bottom: 7px; font-weight: 600;">Agreement End Date</label>
+                            <input type="date" id="endDate" style="width: 100%; padding: 10px; border: 1px solid #333; background: #0a0a0a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <label style="color: #999; font-size: 10px; display: block; margin-bottom: 7px; font-weight: 600;">Account Manager</label>
+                        <input type="text" id="accountManager" placeholder="Enter account manager name" style="width: 100%; max-width: 400px; padding: 10px; border: 1px solid #333; background: #0a0a0a; color: #ffffff; font-size: 13px; border-radius: 4px;">
+                    </div>
+                </div>
+                
+                <div style="margin-top: 50px; text-align: right; padding-bottom: 30px;">
+                    <div class="logo-container">
+                        <div class="logo-circle">
+                            <span style="color: white;">🔥</span>
+                        </div>
+                        <div style="text-align: left;">
+                            <div style="color: #ffffff; font-size: 22px; font-weight: 700; letter-spacing: 1.5px;">CORE</div>
+                            <div style="color: #999; font-size: 11px; text-transform: uppercase; letter-spacing: 2.5px;">FIRE PROTECTION</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    class DateManager {
+        constructor() {
+            this.startDateInput = document.getElementById("startDate");
+            this.endDateInput = document.getElementById("endDate");
+            this.noticePeriodInput = document.getElementById("noticePeriodDays");
+            this.autoRenewSelect = document.getElementById("autoRenewal");
+            this.renewalDateDisplay = document.getElementById("nextRenewalDate");
+            this.renewalStatus = document.querySelector(".renewal-status");
+            this.renewalIcon = document.querySelector(".renewal-status-indicator");
+            this.bindEvents();
+            this.updateRenewalStatus();
+        }
+
+        bindEvents() {
+            [this.startDateInput, this.endDateInput, this.noticePeriodInput, this.autoRenewSelect].forEach(el => {
+                el?.addEventListener("input", () => this.updateRenewalStatus());
+                el?.addEventListener("change", () => this.updateRenewalStatus());
+            });
+        }
+
+        updateRenewalStatus() {
+            const startDate = new Date(this.startDateInput?.value);
+            const endDate = new Date(this.endDateInput?.value);
+            const autoRenew = this.autoRenewSelect?.value === "Yes";
+            const noticeDays = parseInt(this.noticePeriodInput?.value) || 0;
+            const today = new Date();
+
+            if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+                this.renewalStatus.textContent = "Enter start and end dates to track renewal";
+                this.setStatusColor("gray");
+                this.renewalDateDisplay.textContent = "--";
+                return;
+            }
+
+            let renewalDate, statusText, statusColor;
+
+            if (autoRenew) {
+                // Calculate based on agreement term (assume 12 months default if not set)
+                const termMonths = 12;
+                renewalDate = new Date(startDate);
+                renewalDate.setMonth(renewalDate.getMonth() + termMonths);
+                statusText = "Auto-renewal active – renews every 12 months";
+                statusColor = "amber";
+            } else {
+                const noticeDate = new Date(endDate);
+                noticeDate.setDate(noticeDate.getDate() - noticeDays);
+
+                if (today > endDate) {
+                    statusText = "Contract expired – manual renewal required";
+                    statusColor = "red";
+                } else if (today >= noticeDate) {
+                    statusText = "Within notice period – manual renewal required";
+                    statusColor = "red";
+                } else {
+                    statusText = "Contract valid – outside notice period";
+                    statusColor = "green";
+                }
+
+                renewalDate = new Date(endDate);
+            }
+
+            this.renewalDateDisplay.textContent = renewalDate.toISOString().split("T")[0];
+            this.renewalStatus.textContent = statusText;
+            this.setStatusColor(statusColor);
+        }
+
+        setStatusColor(color) {
+            const icon = this.renewalIcon;
+            if (!icon) return;
+            icon.classList.remove("text-green-500", "text-red-500", "text-amber-400", "text-gray-400");
+            switch (color) {
+                case "green": icon.classList.add("text-green-500"); break;
+                case "red": icon.classList.add("text-red-500"); break;
+                case "amber": icon.classList.add("text-amber-400"); break;
+                default: icon.classList.add("text-gray-400");
+            }
+        }
+    }
+
+    new DateManager();
+});
+</script>
+
+</body>
+</html>`;
+        }
+        
+        function generateServicesTableRows(services, startIndex) {
+            let html = '';
+            let rowNumber = startIndex + 1;
+            let hasAddedEmergencyHeader = false;
+            
+            services.forEach((service, index) => {
+                // Add emergency header if needed
+                if ((service.isEmergency || service.isRemote) && !hasAddedEmergencyHeader) {
+                    html += `
+                        <tr class="emergency-header-row">
+                            <td colspan="5">
+                                <div class="emergency-header-text">
+                                    &#128680; EMERGENCY CALLOUT & REMOTE SERVICES - 24/7 RESPONSE &#128680;
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    hasAddedEmergencyHeader = true;
+                }
+                
+                const visitTypeClass = service.isOneOff ? 'one-off' : 'annual';
+                const visitTypeText = service.isOneOff ? 'ONE OFF' : 'ANNUAL';
+                
+                let pricingHTML = `£${service.pricePerVisit.toFixed(2)}`;
+                let totalValue = service.visits * service.pricePerVisit;
+                
+                if (service.hasExtinguisherPricing) {
+                    pricingHTML = `
+                        <div style="font-size: 10px; line-height: 1.6;">
+                            <div><strong>Qty:</strong> ${service.extinguisherQty}</div>
+                            <div><strong>Price/Unit:</strong> £${service.pricePerExtinguisher.toFixed(2)}</div>
+                        </div>
+                    `;
+                    totalValue = (service.extinguisherQty || 0) * (service.pricePerExtinguisher || 0) * service.visits;
+                } else if (service.hasRiserPricing) {
+                    pricingHTML = `
+                        <div style="font-size: 10px; line-height: 1.6;">
+                            <div><strong>Annual:</strong> ${service.riserQtyAnnual} × £${service.pricePerRiserAnnual.toFixed(2)}</div>
+                            <div><strong>Bi-Annual:</strong> ${service.riserQtyBiAnnual} × £${service.pricePerRiserBiAnnual.toFixed(2)}</div>
+                        </div>
+                    `;
+                    totalValue = ((service.riserQtyAnnual || 0) * (service.pricePerRiserAnnual || 0)) + 
+                                ((service.riserQtyBiAnnual || 0) * (service.pricePerRiserBiAnnual || 0));
+                } else if (service.hasHydrantPricing) {
+                    pricingHTML = `
+                        <div style="font-size: 10px; line-height: 1.6;">
+                            <div><strong>Qty:</strong> ${service.hydrantQty}</div>
+                            <div><strong>Price:</strong> £${service.pricePerHydrant.toFixed(2)}</div>
+                        </div>
+                    `;
+                    totalValue = (service.hydrantQty || 0) * (service.pricePerHydrant || 0) * service.visits;
+                } else if (service.hasSystemPricing) {
+                    pricingHTML = `
+                        <div style="font-size: 10px; line-height: 1.6;">
+                            <div><strong>Annual:</strong> ${service.systemQtyAnnual} × £${service.pricePerSystemAnnual.toFixed(2)}</div>
+                            <div><strong>Bi-Annual:</strong> ${service.systemQtyBiAnnual} × £${service.pricePerSystemBiAnnual.toFixed(2)}</div>
+                        </div>
+                    `;
+                    totalValue = ((service.systemQtyAnnual || 0) * (service.pricePerSystemAnnual || 0)) + 
+                                ((service.systemQtyBiAnnual || 0) * (service.pricePerSystemBiAnnual || 0));
+                }
+                
+                const emergencyIcon = service.isEmergency ? '&#128680; ' : '';
+                const remoteIcon = service.isRemote ? '&#128187; ' : '';
+                
+                let qtyHoursDisplay = `${service.visits}`;
+                if (!service.isEmergency && !service.isRemote) {
+                    qtyHoursDisplay += `<br><span class="visit-type ${visitTypeClass}">${visitTypeText}</span>`;
+                }
+                
+                html += `
+                    <tr>
+                        <td style="text-align: center; font-weight: 700; color: #dc2626;">${rowNumber}</td>
+                        <td>
+                            <div class="service-title">${emergencyIcon}${remoteIcon}${service.title}</div>
+                            <div class="service-details">${service.description}</div>
+                            <span class="standard-code">${service.standard}</span>
+                            ${service.chargeUnit ? `<span style="font-size: 9px; color: #fbbf24; margin-left: 8px;">Charged: ${service.chargeUnit}</span>` : ''}
+                        </td>
+                        <td style="text-align: center;">${qtyHoursDisplay}</td>
+                        <td>${pricingHTML}</td>
+                        <td class="total-cell">£${totalValue.toFixed(2)}</td>
+                    </tr>
+                `;
+                
+                rowNumber++;
+            });
+            
+            return html;
+        }
+
+        // ==========================================
+        // SIGNATURE CANVAS FUNCTIONALITY
+        // ==========================================
+
+        const signatureCanvases = {};
+
+        function initializeSignatureCanvas(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+
+            const ctx = canvas.getContext('2d');
+            let isDrawing = false;
+            let lastX = 0;
+            let lastY = 0;
+
+            // Set canvas size
+            const container = canvas.parentElement;
+            canvas.width = container.offsetWidth;
+            canvas.height = container.offsetHeight;
+
+            // Style settings
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            signatureCanvases[canvasId] = { canvas, ctx, isDrawing: false };
+
+            function getMousePos(e) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+
+                if (e.touches) {
+                    return {
+                        x: (e.touches[0].clientX - rect.left) * scaleX,
+                        y: (e.touches[0].clientY - rect.top) * scaleY
+                    };
+                }
+                return {
+                    x: (e.clientX - rect.left) * scaleX,
+                    y: (e.clientY - rect.top) * scaleY
+                };
+            }
+
+            function startDrawing(e) {
+                e.preventDefault();
+                isDrawing = true;
+                const pos = getMousePos(e);
+                lastX = pos.x;
+                lastY = pos.y;
+            }
+
+            function draw(e) {
+                if (!isDrawing) return;
+                e.preventDefault();
+
+                const pos = getMousePos(e);
+                ctx.beginPath();
+                ctx.moveTo(lastX, lastY);
+                ctx.lineTo(pos.x, pos.y);
+                ctx.stroke();
+
+                lastX = pos.x;
+                lastY = pos.y;
+
+                triggerAutosave();
+            }
+
+            function stopDrawing() {
+                isDrawing = false;
+            }
+
+            // Mouse events
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            // Touch events
+            canvas.addEventListener('touchstart', startDrawing);
+            canvas.addEventListener('touchmove', draw);
+            canvas.addEventListener('touchend', stopDrawing);
+        }
+
+        function clearSignature(canvasId) {
+            const canvasData = signatureCanvases[canvasId];
+            if (canvasData) {
+                canvasData.ctx.clearRect(0, 0, canvasData.canvas.width, canvasData.canvas.height);
+                triggerAutosave();
+            }
+        }
+
+        function getSignatureData(canvasId) {
+            const canvasData = signatureCanvases[canvasId];
+            if (canvasData) {
+                return canvasData.canvas.toDataURL('image/png');
+            }
+            return null;
+        }
+
+        function setSignatureData(canvasId, dataUrl) {
+            const canvasData = signatureCanvases[canvasId];
+            if (canvasData && dataUrl) {
+                const img = new Image();
+                img.onload = function() {
+                    canvasData.ctx.drawImage(img, 0, 0);
+                };
+                img.src = dataUrl;
+            }
+        }
+
+        // ==========================================
+        // LOCAL STORAGE AUTO-SAVE FUNCTIONALITY
+        // ==========================================
+
+        const STORAGE_KEY = 'coreFireServiceAgreement';
+        let autosaveTimeout = null;
+
+        function triggerAutosave() {
+            if (autosaveTimeout) {
+                clearTimeout(autosaveTimeout);
+            }
+            autosaveTimeout = setTimeout(() => {
+                saveFormData(true);
+            }, 2000);
+        }
+
+        function getFormData() {
+            const formFields = [
+                'recipientName', 'customerNameLetter', 'senderName', 'contractDate',
+                'clientName', 'contactName', 'siteLocation', 'contractNumber',
+                'agreementClientName', 'agreementTradingName', 'agreementAddress',
+                'agreementCompanyNo', 'agreementRegisteredAddress', 'serviceLocation',
+                'customerFullName', 'customerPosition', 'customerDate',
+                'coreFullName', 'corePosition', 'coreDate',
+                'agreementNumber', 'startDate', 'endDate', 'accountManager',
+                'autoRenewal', 'noticePeriod'
+            ];
+
+            const data = {};
+            formFields.forEach(field => {
+                const el = document.getElementById(field);
+                if (el) {
+                    data[field] = el.value;
+                }
+            });
+
+            // Save service selections and values
+            data.services = services.map((service, index) => ({
+                checked: document.getElementById(`service-${index}`)?.checked || false,
+                visits: service.visits,
+                pricePerVisit: service.pricePerVisit,
+                extinguisherQty: service.extinguisherQty,
+                pricePerExtinguisher: service.pricePerExtinguisher,
+                riserQtyAnnual: service.riserQtyAnnual,
+                pricePerRiserAnnual: service.pricePerRiserAnnual,
+                riserQtyBiAnnual: service.riserQtyBiAnnual,
+                pricePerRiserBiAnnual: service.pricePerRiserBiAnnual,
+                hydrantQty: service.hydrantQty,
+                pricePerHydrant: service.pricePerHydrant,
+                systemQtyAnnual: service.systemQtyAnnual,
+                pricePerSystemAnnual: service.pricePerSystemAnnual,
+                systemQtyBiAnnual: service.systemQtyBiAnnual,
+                pricePerSystemBiAnnual: service.pricePerSystemBiAnnual
+            }));
+
+            // Save signatures
+            data.customerSignature = getSignatureData('customerSignatureCanvas');
+            data.coreSignature = getSignatureData('coreSignatureCanvas');
+
+            data.savedAt = new Date().toISOString();
+
+            return data;
+        }
+
+        function saveFormData(isAutosave = false) {
+            try {
+                const data = getFormData();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+
+                if (isAutosave) {
+                    const indicator = document.getElementById('autosaveIndicator');
+                    if (indicator) {
+                        indicator.style.display = 'flex';
+                        indicator.textContent = 'Auto-saved at ' + new Date().toLocaleTimeString();
+                        setTimeout(() => {
+                            indicator.style.display = 'none';
+                        }, 3000);
+                    }
+                } else {
+                    alert('Draft saved successfully!');
+                }
+            } catch (e) {
+                console.error('Error saving form data:', e);
+                if (!isAutosave) {
+                    alert('Error saving draft. Please try again.');
+                }
+            }
+        }
+
+        function loadFormData() {
+            try {
+                const savedData = localStorage.getItem(STORAGE_KEY);
+                if (!savedData) {
+                    alert('No saved draft found.');
+                    return;
+                }
+
+                const data = JSON.parse(savedData);
+
+                // Restore form fields
+                const formFields = [
+                    'recipientName', 'customerNameLetter', 'senderName', 'contractDate',
+                    'clientName', 'contactName', 'siteLocation', 'contractNumber',
+                    'agreementClientName', 'agreementTradingName', 'agreementAddress',
+                    'agreementCompanyNo', 'agreementRegisteredAddress', 'serviceLocation',
+                    'customerFullName', 'customerPosition', 'customerDate',
+                    'coreFullName', 'corePosition', 'coreDate',
+                    'agreementNumber', 'startDate', 'endDate', 'accountManager',
+                    'autoRenewal', 'noticePeriod'
+                ];
+
+                formFields.forEach(field => {
+                    const el = document.getElementById(field);
+                    if (el && data[field] !== undefined) {
+                        el.value = data[field];
+                    }
+                });
+
+                // Restore service selections
+                if (data.services && Array.isArray(data.services)) {
+                    data.services.forEach((savedService, index) => {
+                        const checkbox = document.getElementById(`service-${index}`);
+                        if (checkbox) {
+                            checkbox.checked = savedService.checked;
+                        }
+
+                        if (services[index]) {
+                            services[index].visits = savedService.visits || 0;
+                            services[index].pricePerVisit = savedService.pricePerVisit || 0;
+                            services[index].extinguisherQty = savedService.extinguisherQty || 0;
+                            services[index].pricePerExtinguisher = savedService.pricePerExtinguisher || 0;
+                            services[index].riserQtyAnnual = savedService.riserQtyAnnual || 0;
+                            services[index].pricePerRiserAnnual = savedService.pricePerRiserAnnual || 0;
+                            services[index].riserQtyBiAnnual = savedService.riserQtyBiAnnual || 0;
+                            services[index].pricePerRiserBiAnnual = savedService.pricePerRiserBiAnnual || 0;
+                            services[index].hydrantQty = savedService.hydrantQty || 0;
+                            services[index].pricePerHydrant = savedService.pricePerHydrant || 0;
+                            services[index].systemQtyAnnual = savedService.systemQtyAnnual || 0;
+                            services[index].pricePerSystemAnnual = savedService.pricePerSystemAnnual || 0;
+                            services[index].systemQtyBiAnnual = savedService.systemQtyBiAnnual || 0;
+                            services[index].pricePerSystemBiAnnual = savedService.pricePerSystemBiAnnual || 0;
+                        }
+                    });
+                }
+
+                // Restore signatures
+                if (data.customerSignature) {
+                    setSignatureData('customerSignatureCanvas', data.customerSignature);
+                }
+                if (data.coreSignature) {
+                    setSignatureData('coreSignatureCanvas', data.coreSignature);
+                }
+
+                // Re-initialize table to update inputs
+                initializeTable();
+                updateCoverCustomerName();
+                updateRenewalStatus();
+
+                const savedAt = data.savedAt ? new Date(data.savedAt).toLocaleString() : 'Unknown';
+                alert(`Draft loaded successfully!\nLast saved: ${savedAt}`);
+            } catch (e) {
+                console.error('Error loading form data:', e);
+                alert('Error loading draft. The saved data may be corrupted.');
+            }
+        }
+
+        function clearSavedData() {
+            if (confirm('Are you sure you want to clear all saved data? This cannot be undone.')) {
+                localStorage.removeItem(STORAGE_KEY);
+                alert('Saved data cleared.');
+            }
+        }
+
+        // Add autosave listeners to all form inputs
+        function setupAutosaveListeners() {
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('change', triggerAutosave);
+                input.addEventListener('input', triggerAutosave);
+            });
+        }
+
+        // ==========================================
+        // CONTRACT RENEWAL MANAGEMENT
+        // ==========================================
+
+        function updateRenewalStatus() {
+            const startDateEl = document.getElementById('startDate');
+            const endDateEl = document.getElementById('endDate');
+            const statusEl = document.getElementById('renewalStatus');
+            const statusTextEl = document.getElementById('renewalStatusText');
+            const nextRenewalEl = document.getElementById('nextRenewalDate');
+            const noticePeriodEl = document.getElementById('noticePeriod');
+            const autoRenewalEl = document.getElementById('autoRenewal');
+
+            if (!startDateEl || !endDateEl || !statusEl) return;
+
+            const startDate = startDateEl.value ? new Date(startDateEl.value) : null;
+            const endDate = endDateEl.value ? new Date(endDateEl.value) : null;
+            const noticePeriod = parseInt(noticePeriodEl?.value) || 90;
+            const autoRenewal = autoRenewalEl?.value === 'yes';
+
+            if (!endDate) {
+                statusEl.className = 'renewal-status status-active';
+                statusTextEl.textContent = 'Enter start and end dates to track renewal';
+                if (nextRenewalEl) nextRenewalEl.textContent = '--';
+                return;
+            }
+
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const daysUntilEnd = Math.ceil((endDate - today) / (1000 * 60 * 60 * 24));
+            const noticeDateCheck = noticePeriod;
+
+            // Calculate next renewal date (1 year from end date)
+            const nextRenewal = new Date(endDate);
+            nextRenewal.setFullYear(nextRenewal.getFullYear() + 1);
+
+            if (nextRenewalEl) {
+                nextRenewalEl.textContent = autoRenewal ? nextRenewal.toLocaleDateString('en-GB') : 'Manual renewal required';
+            }
+
+            // Determine status
+            if (daysUntilEnd < 0) {
+                statusEl.className = 'renewal-status status-expired';
+                statusTextEl.textContent = `Contract expired ${Math.abs(daysUntilEnd)} days ago`;
+            } else if (daysUntilEnd <= noticeDateCheck) {
+                if (daysUntilEnd <= 30) {
+                    statusEl.className = 'renewal-status status-expiring';
+                    statusTextEl.textContent = `URGENT: ${daysUntilEnd} days until expiry - Action required!`;
+                } else {
+                    statusEl.className = 'renewal-status status-warning';
+                    statusTextEl.textContent = `${daysUntilEnd} days until expiry - Within notice period`;
+                }
+            } else {
+                statusEl.className = 'renewal-status status-active';
+                statusTextEl.textContent = `Active - ${daysUntilEnd} days remaining`;
+            }
+
+            triggerAutosave();
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTable();
+
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('contractDate').value = today;
+
+            // Initialize signature canvases
+            initializeSignatureCanvas('customerSignatureCanvas');
+            initializeSignatureCanvas('coreSignatureCanvas');
+
+            // Setup autosave listeners
+            setupAutosaveListeners();
+
+            // Add date change listeners for renewal tracking
+            const startDateEl = document.getElementById('startDate');
+            const endDateEl = document.getElementById('endDate');
+            if (startDateEl) startDateEl.addEventListener('change', updateRenewalStatus);
+            if (endDateEl) endDateEl.addEventListener('change', updateRenewalStatus);
+
+            // Check for existing saved data
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                const loadDraft = confirm('A saved draft was found. Would you like to load it?');
+                if (loadDraft) {
+                    loadFormData();
+                }
+            }
+        });
+    </script>
+
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    class DateManager {
+        constructor() {
+            this.startDateInput = document.getElementById("startDate");
+            this.endDateInput = document.getElementById("endDate");
+            this.noticePeriodInput = document.getElementById("noticePeriodDays");
+            this.autoRenewSelect = document.getElementById("autoRenewal");
+            this.renewalDateDisplay = document.getElementById("nextRenewalDate");
+            this.renewalStatus = document.querySelector(".renewal-status");
+            this.renewalIcon = document.querySelector(".renewal-status-indicator");
+            this.bindEvents();
+            this.updateRenewalStatus();
+        }
+
+        bindEvents() {
+            [this.startDateInput, this.endDateInput, this.noticePeriodInput, this.autoRenewSelect].forEach(el => {
+                el?.addEventListener("input", () => this.updateRenewalStatus());
+                el?.addEventListener("change", () => this.updateRenewalStatus());
+            });
+        }
+
+        updateRenewalStatus() {
+            const startDate = new Date(this.startDateInput?.value);
+            const endDate = new Date(this.endDateInput?.value);
+            const autoRenew = this.autoRenewSelect?.value === "Yes";
+            const noticeDays = parseInt(this.noticePeriodInput?.value) || 0;
+            const today = new Date();
+
+            if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+                this.renewalStatus.textContent = "Enter start and end dates to track renewal";
+                this.setStatusColor("gray");
+                this.renewalDateDisplay.textContent = "--";
+                return;
+            }
+
+            let renewalDate, statusText, statusColor;
+
+            if (autoRenew) {
+                // Calculate based on agreement term (assume 12 months default if not set)
+                const termMonths = 12;
+                renewalDate = new Date(startDate);
+                renewalDate.setMonth(renewalDate.getMonth() + termMonths);
+                statusText = "Auto-renewal active – renews every 12 months";
+                statusColor = "amber";
+            } else {
+                const noticeDate = new Date(endDate);
+                noticeDate.setDate(noticeDate.getDate() - noticeDays);
+
+                if (today > endDate) {
+                    statusText = "Contract expired – manual renewal required";
+                    statusColor = "red";
+                } else if (today >= noticeDate) {
+                    statusText = "Within notice period – manual renewal required";
+                    statusColor = "red";
+                } else {
+                    statusText = "Contract valid – outside notice period";
+                    statusColor = "green";
+                }
+
+                renewalDate = new Date(endDate);
+            }
+
+            this.renewalDateDisplay.textContent = renewalDate.toISOString().split("T")[0];
+            this.renewalStatus.textContent = statusText;
+            this.setStatusColor(statusColor);
+        }
+
+        setStatusColor(color) {
+            const icon = this.renewalIcon;
+            if (!icon) return;
+            icon.classList.remove("text-green-500", "text-red-500", "text-amber-400", "text-gray-400");
+            switch (color) {
+                case "green": icon.classList.add("text-green-500"); break;
+                case "red": icon.classList.add("text-red-500"); break;
+                case "amber": icon.classList.add("text-amber-400"); break;
+                default: icon.classList.add("text-gray-400");
+            }
+        }
+    }
+
+    new DateManager();
+});
+</script>
+
+</body>
+</html>
